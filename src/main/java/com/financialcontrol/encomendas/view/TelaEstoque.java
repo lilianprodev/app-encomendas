@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
@@ -47,6 +48,20 @@ public class TelaEstoque extends VBox {
         colMinimo.setCellValueFactory(new PropertyValueFactory<>("estoqueMinimo"));
 
         tabela.getColumns().addAll(colNome, colCusto, colVenda, colEstoque, colMinimo);
+
+        tabela.setRowFactory(tv -> new TableRow<>() {
+        @Override
+        protected void updateItem(Produto produto, boolean vazio) {
+            super.updateItem(produto, vazio);
+                if (vazio || produto == null) {
+                    setStyle("");
+             } else if (produto.isEstoqueBaixo()) {
+                    setStyle("-fx-background-color: #ffd6d6;");
+            } else {
+                    setStyle("");
+        }
+    }
+});
 
         campoNome.setPromptText("Nome");
         campoCusto.setPromptText("Custo");
