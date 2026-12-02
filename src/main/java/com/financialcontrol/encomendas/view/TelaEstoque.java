@@ -21,12 +21,14 @@ public class TelaEstoque extends VBox {
     private final ProdutoDAO dao = new ProdutoDAO();
     private final TableView<Produto> tabela = new TableView<>();
 
+    private final TextField campoRepor = new TextField();
     private final TextField campoNome = new TextField();
     private final TextField campoCusto = new TextField();
     private final TextField campoVenda = new TextField();
     private final TextField campoEstoque = new TextField();
     private final TextField campoMinimo = new TextField();
     private final Label mensagem = new Label();
+
 
     public TelaEstoque() {
         setPadding(new Insets(10));
@@ -80,10 +82,21 @@ public class TelaEstoque extends VBox {
         HBox formulario = new HBox(10, campoNome, campoCusto, campoVenda,
                 campoEstoque, campoMinimo, botaoCadastrar);
 
-        getChildren().addAll(tabela, formulario, mensagem);
+                campoRepor.setPromptText("Qtd a repor");
+                campoRepor.setPrefWidth(110);
+                Button botaoRepor = new Button("Repor estoque");
+                botaoRepor.setOnAction(e -> reporEstoque());
+                HBox reposicao = new HBox(10,
+                new Label("Selecione um produto na tabela:"), campoRepor, botaoRepor); 
+
+               
+
+        getChildren().addAll(tabela, formulario, reposicao, mensagem);
 
         atualizarTabela();
     }
+
+
 
     private void cadastrar() {
         try {
@@ -106,6 +119,27 @@ public class TelaEstoque extends VBox {
             mensagem.setText("Confira os números. Use só dígitos, com vírgula ou ponto nos preços.");
         }
     }
+
+    private void reporEstoque() {
+    Produto selecionado = tabela.getSelectionModel().getSelectedItem();
+    if (selecionado == null) {
+        mensagem.setText("Selecione um produto na tabela.");
+        return;
+    }
+    try {
+        int quantidade = Integer.parseInt(campoRepor.getText().trim());
+        if (quantidade <= 0) {
+            mensagem.setText("Informe uma quantidade maior que zero.");
+            return;
+        }
+        dao.adicionarEstoque(selecionado.getId(), quantidade);
+        campoRepor.clear();
+        atualizarTabela();
+        mensagem.setText("Estoque de " + selecionado.getNome() + " atualizado!");
+    } catch (NumberFormatException e) {
+        mensagem.setText("Informe a quantidade só com números.");
+    }
+}
 
     private void limparCampos() {
         campoNome.clear();

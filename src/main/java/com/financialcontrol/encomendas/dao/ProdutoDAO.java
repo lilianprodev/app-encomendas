@@ -56,4 +56,20 @@ public class ProdutoDAO {
         }
         return lista;
     }
+
+        public void adicionarEstoque(Long id, int quantidade) {
+        String sql = "UPDATE produto SET quantidade_estoque = "
+                + "quantidade_estoque + ? WHERE id = ?";
+
+        try (Connection conexao = ConexaoBanco.getConexao();
+             PreparedStatement comando = conexao.prepareStatement(sql)) {
+
+            comando.setInt(1, quantidade);
+            comando.setLong(2, id);
+            comando.executeUpdate();
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao atualizar estoque", e);
+        }
+    }
 }
