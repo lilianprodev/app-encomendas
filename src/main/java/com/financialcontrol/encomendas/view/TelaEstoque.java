@@ -4,9 +4,13 @@ import com.financialcontrol.encomendas.dao.ProdutoDAO;
 import com.financialcontrol.encomendas.model.Produto;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.math.BigDecimal;
@@ -15,6 +19,13 @@ public class TelaEstoque extends VBox {
 
     private final ProdutoDAO dao = new ProdutoDAO();
     private final TableView<Produto> tabela = new TableView<>();
+
+    private final TextField campoNome = new TextField();
+    private final TextField campoCusto = new TextField();
+    private final TextField campoVenda = new TextField();
+    private final TextField campoEstoque = new TextField();
+    private final TextField campoMinimo = new TextField();
+    private final Label mensagem = new Label();
 
     public TelaEstoque() {
         setPadding(new Insets(10));
@@ -36,9 +47,57 @@ public class TelaEstoque extends VBox {
         colMinimo.setCellValueFactory(new PropertyValueFactory<>("estoqueMinimo"));
 
         tabela.getColumns().addAll(colNome, colCusto, colVenda, colEstoque, colMinimo);
-        getChildren().add(tabela);
+
+        campoNome.setPromptText("Nome");
+        campoCusto.setPromptText("Custo");
+        campoVenda.setPromptText("Venda");
+        campoEstoque.setPromptText("Estoque");
+        campoMinimo.setPromptText("Mínimo");
+        campoNome.setPrefWidth(160);
+        campoCusto.setPrefWidth(90);
+        campoVenda.setPrefWidth(90);
+        campoEstoque.setPrefWidth(90);
+        campoMinimo.setPrefWidth(90);
+
+        Button botaoCadastrar = new Button("Cadastrar");
+        botaoCadastrar.setOnAction(e -> cadastrar());
+
+        HBox formulario = new HBox(10, campoNome, campoCusto, campoVenda,
+                campoEstoque, campoMinimo, botaoCadastrar);
+
+        getChildren().addAll(tabela, formulario, mensagem);
 
         atualizarTabela();
+    }
+
+    private void cadastrar() {
+        try {
+            String nome = campoNome.getText().trim();
+            if (nome.isEmpty()) {
+                mensagem.setText("Informe o nome do produto.");
+                return;
+            }
+            BigDecimal custo = new BigDecimal(campoCusto.getText().trim().replace(",", "."));
+            BigDecimal venda = new BigDecimal(campoVenda.getText().trim().replace(",", "."));
+            int estoque = Integer.parseInt(campoEstoque.getText().trim());
+            int minimo = Integer.parseInt(campoMinimo.getText().trim());
+
+            dao.salvar(new Produto(nome, custo, venda, estoque, minimo));
+
+            limparCampos();
+            atualizarTabela();
+            mensagem.setText("Produto cadastrado!");
+        } catch (NumberFormatException e) {
+            mensagem.setText("Confira os números. Use só dígitos, com vírgula ou ponto nos preços.");
+        }
+    }
+
+    private void limparCampos() {
+        campoNome.clear();
+        campoCusto.clear();
+        campoVenda.clear();
+        campoEstoque.clear();
+        campoMinimo.clear();
     }
 
     public void atualizarTabela() {
